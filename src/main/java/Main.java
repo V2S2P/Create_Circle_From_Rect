@@ -5,7 +5,7 @@ import javax.swing.Timer;
 
 public class Main {
     public static void main(String[] args) {
-        JFrame frame = new JFrame("Bouncing & Rolling Ball");
+        JFrame frame = new JFrame("Bouncing Circle");
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.setSize(800, 600);
 

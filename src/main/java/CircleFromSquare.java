@@ -4,11 +4,11 @@ import java.awt.*;
 public class CircleFromSquare extends JPanel {
 
     // Radius of the circle (distance from the center to the edge)
-    private int radius = 50;
+    private int radius = 30;
 
     // Current position of the circle's center
-    private double centerX = 200;
-    private double centerY = 200;
+    private double centerX = 50;
+    private double centerY = 50;
 
     // Velocities along X and Y axes
     private double velX = 3;
@@ -28,6 +28,12 @@ public class CircleFromSquare extends JPanel {
 
     // Tracks whether the ball is touching the floor
     private boolean grounded = false;
+
+    // Rotation speed
+    private double rotationSpeed = 0.05;
+
+    // Rotation angle of circle
+    private double rotationAngle = 0;
 
     public CircleFromSquare() {
         // Set the panel background to black
@@ -53,12 +59,12 @@ public class CircleFromSquare extends JPanel {
          * to (centerX+radius, centerY+radius). This reduces unnecessary calculations
          * outside the circle.
          */
-        for (int y = (int)(centerY - radius); y <= (int)(centerY + radius); y++) {
-            for (int x = (int)(centerX - radius); x <= (int)(centerX + radius); x++) {
+        for (int y = (int) (centerY - radius); y <= (int) (centerY + radius); y++) {
+            for (int x = (int) (centerX - radius); x <= (int) (centerX + radius); x++) {
 
                 // dx and dy are the distances of the current pixel from the circle's center
-                int dx = x - (int)centerX;
-                int dy = y - (int)centerY;
+                int dx = x - (int) centerX;
+                int dy = y - (int) centerY;
 
                 /*
                  * Circle equation:
@@ -72,6 +78,28 @@ public class CircleFromSquare extends JPanel {
                 }
             }
         }
+        // Draw a small dot on the edge of the circle to show rotation
+        /*
+        In mathematics, the polar coordinate system specifies a given point in a plane by using a distance and an angle as its two coordinates.
+        These are the point's distance from a reference point called the pole, and
+        the point's direction from the pole relative to the direction of the polar axis, a ray drawn from the pole.
+         */
+        int dotX = (int) (centerX + Math.cos(rotationAngle) * radius); // Start at the center of the circle (angle = 0)
+        int dotY = (int) (centerY + Math.sin(rotationAngle) * radius); // Same idea. Then move radius pixels in direction given by rotationAngle
+
+        /*
+        Why cosine for X?
+        cos(angle) gives the horizontal portion of the direction
+        multiplied by radius → distance from center
+
+        Why sine for Y?
+        sin(angle) gives the vertical portion
+        Swing’s Y-axis points downward, so this naturally works
+         */
+
+        g.setColor(Color.RED);
+        // Reason for dotX - 3 is because the fillOval starts from the top left, we want it centered on dotX,dotY. Half of 6 is 3 (we offset by 3 pixels).
+        g.fillOval(dotX - 3, dotY - 3, 6, 6);
     }
 
     public void move() {
@@ -123,18 +151,19 @@ public class CircleFromSquare extends JPanel {
         // Debug output to track velocities
         System.out.printf("velX: %.3f | velY: %.3f%n", velX, velY);
 
+        /* Rotation based on horizontal movement
+        if(grounded) {
+            rotationAngle += velX / radius;
+        }
+         */
+        /*
+        velX / radius converts how far the ball moved into how much it must rotate so the bottom point doesn’t slip.
+         */
+        rotationAngle += velX / radius;
+        System.out.println("rotationAngle: " + rotationAngle);
+
         // Repaint panel to show updated position
         repaint();
-    }
-
-    public static void main(String[] args) {
-        JFrame frame = new JFrame("Bouncing Circle");
-        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        frame.setSize(800, 600);
-
-        CircleFromSquare panel = new CircleFromSquare();
-        frame.add(panel);
-        frame.setVisible(true);
     }
 }
 /*
@@ -144,4 +173,10 @@ Plain English:
 For each pixel, check if it’s close enough to the center to be inside the circle.
 If it is, color it white; if not, leave it black.
 Then move the circle according to gravity and bouncing, and redraw it every frame.”
+
+
+One-sentence summary (read this twice)
+
+Polar coordinates let you describe “a point on the circle” using angle + distance,
+ and you convert that into (x, y) so Swing can draw it.
  */
